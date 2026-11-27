@@ -1,0 +1,8 @@
+{% set project_name = "THU-eats" %}
+{% set project_address = "github.com/ZaytsevZY/" ~ project_name %}
+{% macro project_link(receipt=false) -%}
+<a class="{{ 'ticket-source' if receipt else 'wordmark project-link' }}" href="https://{{ project_address }}" target="_blank" rel="noopener noreferrer">
+  {% if not receipt %}<i aria-hidden="true"></i><strong>{{ project_name }}</strong>{% endif %}
+  <span>{{ project_address }}</span>
+</a>
+{%- endmacro %}

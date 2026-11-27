@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 495" role="img" aria-labelledby="title desc">
+  <title id="title">桃李园午餐</title>
+  <desc id="desc">桃李园的圆形窗前，淡紫托盘上放着麻辣香锅、一双筷子、紫膜封口的杯装酸梅汤，以及一盘两个包子。</desc>
+  <defs>
+    <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#78668c"/>
+    </pattern>
+    <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path d="M0 0v5" stroke="#837092" stroke-width="1"/>
+    </pattern>
+    <pattern id="glass" width="19" height="17" patternUnits="userSpaceOnUse">
+      <path fill="#ddd2e4" d="M0 0h19v17H0z"/>
+      <path fill="#c1b3d0" d="M1 2h15v12H1z"/>
+      <path d="M4 13l9-10" stroke="#f6eef7" stroke-width="2"/>
+    </pattern>
+    <clipPath id="wok-rim"><ellipse cx="272" cy="277" rx="104" ry="41"/></clipPath>
+    <g id="bun" stroke="#694d64" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-36 7q0-16 17-28l13-12q4-4 9 0l6 5q15 5 24 18 9 13 3 24-8 14-36 14-31-1-36-15z" fill="#fff1d6" stroke-width="2.4"/>
+      <path d="M-35 13q15 16 41 11 19-3 29-14-1 21-32 23-30 2-38-20z" fill="#dfc4a4" stroke="none"/>
+      <g fill="none" stroke-width="1.7">
+        <path d="M-26 9q-3-13 19-32m-12 32q0-14 16-31M-7 4q1-10 7-24m7 22q4-11-3-22m15 26q3-14-9-24m17 28q0-10-9-17"/>
+        <path d="M-10-21q5-6 10-1 4-5 9-2l3 4q-7 5-15 4z" fill="#ebd4b3"/>
+      </g>
+    </g>
+    <g id="lotus" stroke="#835037" stroke-width="1.8">
+      <ellipse cy="2.5" rx="25" ry="16" fill="#ca9058"/>
+      <ellipse rx="25" ry="16" fill="#f7d792"/>
+      <g fill="#985a38" stroke="none">
+        <ellipse cx="-14" cy="-3" rx="4.6" ry="3.1"/><ellipse cx="-4" cy="-8" rx="4.1" ry="3"/>
+        <ellipse cx="9" cy="-7" rx="4.4" ry="3.1"/><ellipse cx="15" cy="1" rx="4.2" ry="3.2"/>
+        <ellipse cx="5" cy="8" rx="4.4" ry="3.1"/><ellipse cx="-8" cy="7" rx="4.7" ry="3"/>
+      </g>
+    </g>
+    <g id="chilli" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-19 4q13 2 22-10 7-9 14-5 6 5-3 12Q-2 13-19 4Z" fill="#c03e32" stroke="#783e38" stroke-width="2"/>
+      <path d="m15-9 5-1 4-5" fill="none" stroke="#645b3d" stroke-width="2.6"/>
+      <path d="M0 1q6-2 12-9" fill="none" stroke="#f59968" stroke-width="2"/>
+    </g>
+    <g id="prawn" stroke="#9d4938" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-13-9q-11-5-16-15 12 0 17 6-1-8 4-12 6 7 1 17z" fill="#ec7048" stroke-width="2"/>
+      <path d="M-14-11q14-11 27 0 11 10 1 23-8 9-21 5-8-2-8-8 1-4 6-3 9 4 13-2 2-5-4-6-6 0-9-3z" fill="#f39961" stroke-width="2.4"/>
+      <path d="m-3-12 2 8m9-6-2 8m8 1-7 3m5 7-7-3m-1 11-2-7" fill="none" stroke="#c45c40" stroke-width="2.2"/>
+      <path d="M-7-11q7-3 12 1" fill="none" stroke="#ffce93" stroke-width="2.5"/>
+    </g>
+    <g id="greens" stroke-linejoin="round">
+      <path d="M-13 8q11-6 18-21l5 1Q5 4-9 14z" fill="#b4bc72" stroke="#626941" stroke-width="1.5"/>
+      <path d="M-2 1q-13-2-9-10 2-4 8-3-1-9 6-10 8-2 10 6 8 1 7 8-1 6-9 6z" fill="#74884e" stroke="#4d6546" stroke-width="2"/>
+    </g>
+    <linearGradient id="plum-juice">
+      <stop stop-color="#743951"/><stop offset=".23" stop-color="#974957"/>
+      <stop offset=".73" stop-color="#803b50"/><stop offset="1" stop-color="#612e47"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Campus elevation, printed in two muted inks behind the lunch tray. -->
+  <circle cx="561" cy="113" r="87" fill="#efdfbb" opacity=".8"/>
+  <circle cx="561" cy="113" r="87" fill="url(#dots)" opacity=".14"/>
+  <g fill="none" stroke="#b9a9bd" stroke-width="2" stroke-linecap="round">
+    <path d="M85 127q25-1 30-8 1-11 14-10 9-15 25-5 15 0 18 11 16 0 24 9h36"/>
+    <path d="M602 53q15 0 20-5 6-12 17-9 10-10 21 1 10 0 17 8h26"/>
+    <path d="M213 71q7 0 10 5 3-7 9-9m14 0q5 1 7 4 2-5 6-6"/>
+  </g>
+  <g stroke="#88728f" stroke-width="2.2" stroke-linejoin="round" fill="#f2e8eb">
+    <path d="M286 183q36-39 134-45l188 8q48 1 69 24l-1 53-390-5z"/>
+    <path d="M293 180q69-37 166-36l151 8q40 2 64 19l-1 13q-23-16-66-18l-149-8q-96 0-165 35z" fill="url(#glass)"/>
+    <path d="M289 198q74-32 158-30l161 8q38 2 65 16v9q-33-15-65-16l-165-8q-80-2-154 31z" fill="url(#glass)"/>
+    <path d="m420 121 35-6 4 106-38 1z" fill="url(#hatch)"/>
+    <path d="m452 89 108-1 2 133-109 2z"/>
+    <path d="m560 88 14 7 1 125-13 1z" fill="#c5b8cc"/>
+    <path d="M462 101h88v76h-88z" fill="url(#glass)"/>
+    <circle cx="506" cy="135" r="34" fill="#d8ccdf" stroke-width="4"/>
+    <path d="m483 110 23 26 24-26m-24 26v30" fill="none" stroke-width="4"/>
+    <path d="m451 181 111-1 11 7-126 2z" fill="#b7a7c4"/>
+    <path d="M465 192h84v30h-84z" fill="url(#glass)"/>
+    <path d="M483 222v-27h45v27m-22-27v27" fill="#c6b6cc"/>
+    <rect x="478" y="166" width="55" height="16" rx="1" fill="#74607f"/>
+    <text x="506" y="178" text-anchor="middle" font-size="12" font-family="serif" fill="#fff6e6" stroke="none" letter-spacing="3">桃李园</text>
+    <path d="M272 222q176 4 394 5m-353 5q177 3 312 3" fill="none" stroke="#ac98af"/>
+  </g>
+  <g stroke="#8d7d97" stroke-width="2" stroke-linecap="round">
+    <path d="M620 181q-12-16-3-27-4-12 7-23 2-20 15-24 15-1 19 18 13 5 11 23 10 11 0 25-8 11-25 10z" fill="#c4bacb"/>
+    <path d="M642 218v-75m1 29 12-14m-13 6-10-12" fill="none"/>
+    <path d="M269 188q-8-13 3-24-2-15 7-23 6-15 17-12 10 3 11 18 11 8 8 20 8 13-3 20-18 9-43 1z" fill="#d9cedd"/>
+    <path d="M294 215v-59m0 21-10-9m10-2 8-8" fill="none"/>
+  </g>
+
+  <!-- Foreshortened enamel tray with rolled edges. -->
+  <path d="M96 311q-13-9 6-16l359-67q15-3 33 7l203 116q24 16 1 24L331 466q-18 4-36-6z" fill="#806a90" opacity=".18"/>
+  <g stroke="#65466e" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M76 293q-10-12 9-17l363-68q17-4 31 4l210 117q19 12 12 24l-7 5-378 92q-12 3-25-5L80 308q-6-5-4-15z" fill="#a588bd" stroke-width="3.5"/>
+    <path d="M79 290q-9-8 8-13l363-69q15-2 29 5l211 117q15 8 0 14l-377 93q-11 3-23-4z" fill="#d8c6e9" stroke-width="3"/>
+    <path d="m101 287 351-65q10-2 21 4l196 107-359 87z" fill="#c1a9d7" stroke-width="2"/>
+    <path d="m105 286 205 129 356-84M93 300l205 134" fill="none" stroke="#efe3f2" stroke-width="3"/>
+    <path d="m367 255 101 61 114-26m-112 30-89 60" fill="none" stroke="#aa8bbb" stroke-width="3"/>
+  </g>
+
+  <!-- Tapered clear cup, filled with plum juice and heat-sealed at the rim. -->
+  <g transform="translate(424 163)" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="5" cy="101" rx="35" ry="10" fill="#795889" opacity=".19"/>
+    <path d="M-41 1q40-12 82 0l-11 92q-2 10-30 11-26 0-30-9z" fill="#f2dfec" stroke="#65465f" stroke-width="2.8"/>
+    <path d="M-37 15q36-9 74 0l-9 76q-4 9-27 10-25 0-28-8z" fill="url(#plum-juice)"/>
+    <ellipse cy="15" rx="37" ry="8" fill="#ae6776"/>
+    <path d="m-32 15 6 43m2 12 2 14m55-62-6 57" fill="none" stroke="#ffe4e6" stroke-width="3" opacity=".65"/>
+    <path d="M-41-1q4-13 42-13 32 0 42 11l6 4q2 4-3 5l-7 1q-35 12-72 1-10-2-8-9z" fill="#9163ad" stroke="#5d426e" stroke-width="2.5"/>
+    <ellipse cy="-2" rx="36" ry="8.5" fill="#aa81bf" stroke="#d9b9e8" stroke-width="1.5"/>
+    <path d="m-23-4 15-3m18 7 10-2" fill="none" stroke="#dfc8e7" stroke-width="2"/>
+    <g transform="rotate(-5 0 56)">
+      <rect x="-23" y="36" width="46" height="34" rx="9" fill="#fff0db"/>
+      <text y="58" text-anchor="middle" font-family="serif" font-weight="bold" font-size="13" fill="#703c59">酸梅汤</text>
+    </g>
+  </g>
+
+  <!-- A shallow, two-handled iron wok with dry-fried aromatics. -->
+  <ellipse cx="268" cy="344" rx="88" ry="15" fill="#795889" opacity=".23"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M162 276q-37-26-44-8-6 14 40 26m218-27q24-28 36-17 14 15-29 35" stroke="#4f4050" stroke-width="12"/>
+    <path d="M161 274q-35-25-42-7m258-2q24-26 34-16" stroke="#ab929c" stroke-width="3"/>
+  </g>
+  <path d="M154 276q10 58 84 73 58 13 102-13 34-20 47-60z" fill="#554552" stroke="#473842" stroke-width="3.5"/>
+  <path d="M169 302q29 39 89 42m17 1q26 0 43-7" fill="none" stroke="#896d76" stroke-linecap="round" stroke-width="3"/>
+  <ellipse cx="271" cy="276" rx="117" ry="49" fill="#907b80" stroke="#503e49" stroke-width="3"/>
+  <ellipse cx="272" cy="277" rx="108" ry="42" fill="#a65739" stroke="#694132" stroke-width="2"/>
+  <g clip-path="url(#wok-rim)">
+    <path d="M166 280q9-20 39-25 17 3 28-5 11-6 32-3 30-8 56 2 24-1 42 17l-4 19q-18-6-33 8-13 7-25 3-8-7-19-2-20 9-32 1-21 8-44-4z" fill="#c77c49"/>
+    <use href="#greens" transform="translate(245 252) rotate(-28)"/>
+    <use href="#greens" transform="translate(329 262) rotate(22)"/>
+    <use href="#lotus" transform="translate(213 266) rotate(-23)"/>
+    <use href="#chilli" transform="translate(272 250) rotate(15)"/>
+    <g stroke="#955831" stroke-width="1.6" fill="#e7b871">
+      <path d="m247 261 21-4 8 9-20 9-12-7z"/><path d="m320 286 19-9 11 7-7 11-20 2z"/>
+    </g>
+    <use href="#prawn" transform="translate(297 268) rotate(-18) scale(1.08)"/>
+    <use href="#greens" transform="translate(212 298) rotate(64) scale(.8)"/>
+    <use href="#lotus" transform="translate(266 289) rotate(18) scale(.95)"/>
+    <use href="#chilli" transform="translate(229 278) rotate(14)"/>
+    <use href="#chilli" transform="translate(311 299) rotate(-6) scale(.9)"/>
+    <use href="#chilli" transform="translate(347 272) rotate(-53) scale(.76)"/>
+    <g fill="#683f34">
+      <circle cx="242" cy="253" r="2.1"/><circle cx="279" cy="279" r="1.9"/><circle cx="335" cy="298" r="2"/>
+      <circle cx="194" cy="281" r="2.2"/><circle cx="255" cy="310" r="1.9"/>
+    </g>
+    <path d="m204 270 3-1m41 11 3 1m46 5 3-1m15-26 3 1m-32 45 3-1" stroke="#ffe4ac" stroke-width="2.3" stroke-linecap="round"/>
+  </g>
+  <g fill="none" stroke="#a28a9d" stroke-width="2.5" stroke-linecap="round" opacity=".8">
+    <path d="M213 232c-11-14 15-18 5-33s4-18 8-23m19 51c-7-10 9-14 7-23m17 17c-4-17 14-17 9-32"/>
+  </g>
+
+  <!-- Two steamed buns on a shallow glazed plate. -->
+  <g transform="translate(487 314) rotate(-5)">
+    <ellipse cy="20" rx="80" ry="19" fill="#765686" opacity=".20"/>
+    <path d="M-86 0q8 32 82 34 76 1 91-32z" fill="#c9bed1" stroke="#6f5472" stroke-width="2.5"/>
+    <ellipse rx="88" ry="32" fill="#fcf6e9" stroke="#6f5472" stroke-width="2.5"/>
+    <ellipse rx="74" ry="24" fill="#ebe2e5" stroke="#b49ab9" stroke-width="1.8"/>
+    <ellipse cx="3" cy="8" rx="57" ry="14" fill="#beacb7" opacity=".52"/>
+    <use href="#bun" transform="translate(27 -11) scale(.85)"/>
+    <use href="#bun" transform="translate(-29 -5) rotate(-9)"/>
+    <path d="M-62 16q24 13 57 12" fill="none" stroke="#fffef8" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- Thermal paper and lacquered chopsticks. -->
+  <g transform="translate(568 347) rotate(13)" stroke-linejoin="round">
+    <path d="m3 4 82-4 2 87-7-3-7 5-8-4-7 5-7-4-8 5-7-4-7 5-7-4-7 5z" fill="#917e98" opacity=".23" transform="translate(4 6)"/>
+    <path d="m0 0 82-4 2 87-7-3-7 5-8-4-7 5-7-4-8 5-7-4-7 5-7-4-7 5z" fill="#fff6dc" stroke="#795b73" stroke-width="2"/>
+    <text x="40" y="15" text-anchor="middle" font-family="serif" font-weight="bold" font-size="11" fill="#6b5268">餐 饮 小 票</text>
+    <path d="m10 23 59-3m-58 42 57-2" stroke="#a88f97" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <path d="m14 33 22-1m15-1 14-1m-51 11 31-1m8-1 12-1m-51 11 15-1m26-1 11-1m-25 25 25-1" stroke="#b09ca0" stroke-width="2.2"/>
+  </g>
+  <!-- Bamboo tips rest across the front rim of the wok. -->
+  <g transform="translate(238 281) rotate(23)" stroke-linejoin="round" stroke-linecap="round">
+    <g id="chopstick">
+      <path d="M0 0 199-2q4 0 4 3t-4 3L0 2z" stroke="#6b4c5d" stroke-width="1.5" fill="#e2bd89"/>
+      <path d="m144-.7 55-1.3q4 0 4 3t-4 3l-55-.6z" fill="#785484"/>
+      <path d="M151-.6v4m4-4v4" stroke="#e5c79c" stroke-width="1.4"/>
+    </g>
+    <use href="#chopstick" transform="translate(-4 7) rotate(.9)"/>
+  </g>
+</svg>

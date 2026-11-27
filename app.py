@@ -1,15 +1,19 @@
 from fastapi import FastAPI, Request, Form, Query
+from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
+from playwright.async_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeout, async_playwright
 import base64
 import json
 import requests
 import os
 from typing import Dict, List
-from datetime import datetime
+from datetime import date, datetime
+from pathlib import Path
+from urllib.parse import urlencode, urlsplit
 
 app = FastAPI(title="清华大学食堂消费分析", description="网页版食堂消费数据分析工具")
 
@@ -21,6 +25,9 @@ if not os.path.exists("templates"):
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
+CAMPUS_CARD_ORIGIN = "https://card.tsinghua.edu.cn"
+CAMPUS_LOGIN_ORIGIN = "https://id.tsinghua.edu.cn"
+LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
 
 def decrypt_aes_ecb(encrypted_data: str) -> str:
     """AES ECB模式解密"""
@@ -38,6 +45,20 @@ async def home(request: Request):
     """主页"""
     return templates.TemplateResponse("index.html", {"request": request})
 
+@app.get("/report", response_class=HTMLResponse)
+async def report_page(request: Request):
+    return templates.TemplateResponse("report.html", {"request": request, "example": None})
+
+
+@app.get("/report/example", response_class=HTMLResponse)
+async def example_page(request: Request):
+    path = Path(__file__).with_name("detailed_records.json")
+    records = json.loads(path.read_text(encoding="utf-8"))
+    dates = sorted(str(row["txdate"])[:10] for row in records)
+    example = dining_report(records, dates[0], dates[-1])
+    return templates.TemplateResponse("report.html", {"request": request, "example": example})
+
+
 @app.get("/.well-known/appspecific/com.chrome.devtools.json")
 async def chrome_devtools():
     """处理Chrome开发者工具请求"""
@@ -45,12 +66,34 @@ async def chrome_devtools():
 
 @app.post("/api/analyze")
 async def analyze_consumption(
+    request: Request,
     idserial: str = Form(...),
-    servicehall: str = Form(...),
+    servicehall: str = Form(default=""),
     start_date: str = Form(default="2025-01-01"),
     end_date: str = Form(default="2025-12-31")
 ) -> Dict:
-    return await _perform_analysis(idserial, servicehall, start_date, end_date)
+    if servicehall:
+        return await analyze_with_service_code(idserial, servicehall, start_date, end_date)
+
+    origin = request.headers.get("origin")
+    if (
+        request.client is None
+        or request.client.host not in LOOPBACK_HOSTS
+        or request.url.hostname not in LOOPBACK_HOSTS
+        or origin != f"{request.url.scheme}://{request.url.netloc}"
+    ):
+        return {"success": False, "error": "请从本机分析页面发起校园卡登录查询"}
+
+    try:
+        records = await fetch_using_browser(idserial, start_date, end_date)
+    except PlaywrightTimeout:
+        return {"success": False, "error": "校园卡页面加载或登录超时，请重试"}
+    except PlaywrightError:
+        return {"success": False, "error": "Chrome 无法启动、窗口已关闭，或校园卡网站连接失败"}
+    except (ValueError, KeyError, TypeError):
+        return {"success": False, "error": "校园卡网站未返回有效流水，请确认已登录并填写本人学号"}
+
+    return analyze_records(records, start_date, end_date)
 
 @app.get("/api/analyze")
 async def analyze_consumption_get(
@@ -59,48 +102,108 @@ async def analyze_consumption_get(
     start_date: str = Query("2024-01-01", alias="startDate"),
     end_date: str = Query("2024-12-31", alias="endDate")
 ) -> Dict:
-    return await _perform_analysis(idserial, servicehall, start_date, end_date)
+    return await analyze_with_service_code(idserial, servicehall, start_date, end_date)
 
-def fetch_all_records(idserial, servicehall, start_date, end_date):
-    """
-    获取指定日期范围内的所有消费记录
-    """
+
+async def fetch_all_records(fetch_page, idserial, start_date, end_date):
     all_records = []
     page_number = 0
     page_size = 5000
 
     while True:
-        url = f"https://card.tsinghua.edu.cn/business/querySelfTradeList?pageNumber={page_number}&pageSize={page_size}&starttime={start_date}&endtime={end_date}&idserial={idserial}&tradetype=-1"
-        cookie = {"servicehall": servicehall}
+        query = urlencode({
+            "pageNumber": page_number,
+            "pageSize": page_size,
+            "starttime": start_date,
+            "endtime": end_date,
+            "idserial": idserial,
+            "tradetype": -1,
+        })
+        url = f"{CAMPUS_CARD_ORIGIN}/business/querySelfTradeList?{query}"
+        payload = await fetch_page(url)
+        records = json.loads(decrypt_aes_ecb(payload["data"]))["resultData"]["rows"]
+        if not isinstance(records, list):
+            raise ValueError("Invalid campus card records")
+        all_records.extend(records)
+        if len(records) < page_size:
+            return all_records
+        page_number += 1
 
+
+async def analyze_with_service_code(idserial, servicehall, start_date, end_date):
+    def fetch_page(url):
+        response = requests.post(url, cookies={"servicehall": servicehall}, timeout=30)
+        response.raise_for_status()
+        return response.json()
+
+    async def fetch_page_in_thread(url):
+        return await run_in_threadpool(fetch_page, url)
+
+    try:
+        records = await fetch_all_records(fetch_page_in_thread, idserial, start_date, end_date)
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return {"success": False, "error": "查询校园卡流水失败，请检查学号和服务代码"}
+
+    return analyze_records(records, start_date, end_date)
+
+
+def is_campus_card_account_page(url):
+    address = urlsplit(url)
+    return (
+        f"{address.scheme}://{address.netloc}" == CAMPUS_CARD_ORIGIN
+        and address.path.rstrip("/") in {"/userindex", "/userselftrade"}
+    )
+
+
+async def prefill_campus_login(page, student_id):
+    # The official form provides separate account fields for password and passkey login.
+    await page.evaluate(
+        """({ origin, studentId }) => {
+            if (location.origin !== origin) return;
+            const fields = document.querySelectorAll(
+                'input[type="text"][name="i_user"], input[type="text"][name="username"]'
+            );
+            for (const field of fields) {
+                if (field.value || field.disabled || field.readOnly) continue;
+                field.value = studentId;
+                field.dispatchEvent(new Event("input", { bubbles: true }));
+                field.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+        }""",
+        {"origin": CAMPUS_LOGIN_ORIGIN, "studentId": student_id},
+    )
+
+
+async def fetch_using_browser(idserial, start_date, end_date):
+    async with async_playwright() as playwright:
+        browser = await playwright.chromium.launch(channel="chrome", headless=False)
         try:
-            response = requests.post(url, cookies=cookie, timeout=30)
-            response.raise_for_status()
+            context = await browser.new_context()
+            page = await context.new_page()
+            await page.goto(f"{CAMPUS_CARD_ORIGIN}/userselftrade", wait_until="domcontentloaded")
+            login_url = urlsplit(page.url)
+            if f"{login_url.scheme}://{login_url.netloc}" == CAMPUS_LOGIN_ORIGIN:
+                try:
+                    await prefill_campus_login(page, idserial)
+                except PlaywrightError:
+                    # Authentication may already have navigated away from the form.
+                    if page.is_closed():
+                        raise
+            await page.wait_for_url(is_campus_card_account_page, timeout=180_000, wait_until="domcontentloaded")
 
-            # 解密数据
-            encrypted_string = json.loads(response.text)["data"]
-            decrypted_string = decrypt_aes_ecb(encrypted_string)
+            async def fetch_page(url):
+                # Playwright shares the browser context's cookies with its request client.
+                response = await context.request.post(url, max_redirects=0)
+                try:
+                    if not response.ok:
+                        raise ValueError("Campus card query failed")
+                    return await response.json()
+                finally:
+                    await response.dispose()
 
-            # 解析JSON数据
-            data = json.loads(decrypted_string)
-            records = data["resultData"]["rows"]
-
-            if not records:
-                break
-
-            all_records.extend(records)
-
-            # 如果返回的记录数小于page_size，说明已经获取完所有数据
-            if len(records) < page_size:
-                break
-
-            page_number += 1
-
-        except Exception as e:
-            print(f"获取数据时出错: {e}")
-            break
-
-    return all_records
+            return await fetch_all_records(fetch_page, idserial, start_date, end_date)
+        finally:
+            await browser.close()
 
 def analyze_monthly_stall_trends(records):
     """
@@ -200,17 +303,62 @@ def analyze_monthly_stall_trends(records):
 
     return monthly_trends
 
-async def _perform_analysis(
-    idserial: str,
-    servicehall: str,
-    start_date: str,
-    end_date: str
-) -> Dict:
+def dining_report(records, start_date, end_date):
+    """Group positive card purchases by the restaurant and stall in the merchant name."""
+    vendors = {}
+    time_slots = {}
+    monthly = {}
+    for row in records:
+        merchant = (row.get("mername") or "").strip()
+        if row.get("txname") not in (None, "", "持卡人消费") or not merchant:
+            continue
+        if merchant in {"未知档口", "未知商户", "位置商户"}:
+            continue
+        hall, _, stall = merchant.partition("_")
+        cents = row.get("txamt")
+        if not isinstance(cents, (int, float)) or cents <= 0 or not float(cents).is_integer():
+            continue
+        if stall.strip() == "淋浴" or merchant == "淋浴":
+            continue
+        hall = hall.strip() or "未标明食堂"
+        stall = stall.strip() or "未细分档口"
+        item = vendors.setdefault(hall, {}).setdefault(stall, {"name": stall, "amount": 0, "count": 0})
+        item["amount"] += int(cents)
+        item["count"] += 1
+        stamp = str(row.get("txdate") or "").strip()
+        compact = stamp.replace("-", "")
+        if len(compact) < 8 or not compact[:8].isdigit():
+            continue
+        try:
+            day = date(int(compact[:4]), int(compact[4:6]), int(compact[6:8]))
+        except ValueError:
+            continue
+        month = day.isoformat()[:7]
+        monthly[month] = monthly.get(month, 0) + int(cents)
+        clock = compact[8:].lstrip(" T")
+        hour = clock[:2]
+        key = day.isoformat()
+        if len(hour) == 2 and hour.isdigit() and int(hour) < 24:
+            key += "T" + hour
+        # A date without an hour contributes to day/month totals only.
+        slot = time_slots.setdefault(hall, {}).setdefault(key, [0, 0])
+        slot[0] += 1
+        slot[1] += int(cents)
+
+    groups = []
+    for name, entries in vendors.items():
+        stalls = sorted(entries.values(), key=lambda entry: (-entry["amount"], entry["name"]))
+        groups.append({"name": name, "stalls": stalls, "time_slots": time_slots.get(name, {}),
+                       "amount": sum(x["amount"] for x in stalls),
+                       "count": sum(x["count"] for x in stalls)})
+    groups.sort(key=lambda group: (-group["amount"], group["name"]))
+    return {"start": start_date, "end": end_date, "groups": groups, "monthly": dict(sorted(monthly.items())),
+            "total": sum(g["amount"] for g in groups), "count": sum(g["count"] for g in groups)}
+
+
+def analyze_records(records, start_date, end_date) -> Dict:
     """分析消费数据"""
     try:
-        # 获取所有消费记录
-        records = fetch_all_records(idserial, servicehall, start_date, end_date)
-
         if not records:
             return {"success": False, "error": "没有获取到任何消费记录"}
 
@@ -260,6 +408,7 @@ async def _perform_analysis(
             "average": round(avg_amount, 2),
             "start_date": start_date,
             "end_date": end_date,
+            "report": dining_report(records, start_date, end_date),
             "monthly_trends": monthly_trends
         }
 

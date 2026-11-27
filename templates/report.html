@@ -1,0 +1,105 @@
+{% from "repository.html" import project_name, project_link %}
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{{ project_name }} · 消费账单</title>
+    <link rel="stylesheet" href="/static/site.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        {{ project_link() }}
+        <a class="back" href="{{ '/?from=example' if example else '/' }}">← 返回查询</a>
+      </div>
+    </header>
+    <main class="wrap ledger">
+      <section class="mast">
+        <div>
+          <div class="period" id="period"></div>
+          <h1>食堂消费账单</h1>
+        </div>
+        <div id="metrics" class="metrics"></div>
+      </section>
+      <div id="empty" hidden></div>
+      <div id="content" hidden>
+        <div class="layout">
+          <aside class="ticket">
+            <div class="ticket-head">
+              <span>清华食堂</span>
+              <h2 id="ticketTitle"></h2>
+              <small id="ticketDate"></small>
+            </div>
+            <div class="ticket-label row">
+              <span></span><span id="ticketLabel"></span><span>笔数</span
+              ><span>金额 / 元</span>
+            </div>
+            <div id="receipt"></div>
+            <div class="sum">
+              <small>合计 · <span id="ticketCount"></span> 笔</small
+              ><b id="ticketTotal"></b>
+            </div>
+            {{ project_link(receipt=true) }}
+          </aside>
+          <section class="analysis">
+            <div class="chartTop">
+              <h2>消费分布</h2>
+              <div class="switch" aria-label="图表类型">
+                <button type="button" data-chart="tree" aria-pressed="true">
+                  矩形树图</button
+                ><button type="button" data-chart="bars" aria-pressed="false">
+                  柱状图
+                </button>
+              </div>
+            </div>
+            <div class="scopes">
+              <label
+                >统计范围
+                <select id="scope">
+                  <option value="grouped">食堂与档口</option>
+                  <option value="halls">食堂总览</option>
+                  <option value="stalls">全部档口</option>
+                  <optgroup
+                    id="hallChoices"
+                    label="单个食堂"
+                  ></optgroup></select></label
+              ><span id="chartUnit"></span>
+            </div>
+            <button type="button" id="allHalls" class="scopeBack" hidden>← 返回所有食堂</button>
+            <div id="graph"></div>
+            <p class="chartHint" id="hint" role="status"></p>
+            <section class="timePanel" aria-labelledby="timeTitle">
+              <div class="chartTop">
+                <h2 id="timeTitle">消费时间</h2>
+                <div class="switch" role="group" aria-label="时间图指标">
+                  <button type="button" data-metric="count" aria-pressed="false">笔数</button>
+                  <button type="button" data-metric="amount" aria-pressed="true">金额</button>
+                </div>
+              </div>
+              <div class="scopes timeControls">
+                <label>时间视图
+                  <select id="timeMode">
+                    <option value="week">每周小时点阵</option>
+                    <option value="hour">24 小时累计</option>
+                    <option value="month">月度对比</option>
+                  </select>
+                </label>
+                <span id="timeScope"></span>
+              </div>
+              <div id="timeGraph"></div>
+              <p class="chartHint" id="timeHint" role="status"></p>
+            </section>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script type="application/json" id="exampleData">
+      {{ example | tojson }}
+    </script>
+    <script src="/static/d3-hierarchy.min.js"></script>
+    <script src="/static/report-session.js"></script>
+    <script src="/static/time-chart.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>
