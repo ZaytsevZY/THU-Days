@@ -43,14 +43,14 @@ def reservation_rows(headers, rows, start_date, end_date, seen):
     return result
 
 
-async def library_report(context, student, start_date, end_date, prefill):
+async def library_report(context, start_date, end_date, on_login):
     page = await context.new_page()
     await page.goto(BOOKINGS, wait_until="domcontentloaded")
     if urlsplit(page.url).path.rstrip("/") != "/user/index/book":
         if page.url.startswith(ORIGIN + "/"):
             await page.get_by_role("link", name="登录", exact=True).first.click()
         try:
-            await prefill(page, student)
+            await on_login(page)
         except PlaywrightError:
             # An existing SSO session may finish its redirect while the form is being inspected.
             if page.is_closed():

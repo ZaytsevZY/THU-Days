@@ -730,3 +730,5 @@ header a {
 [hidden] {
   display: none !important;
 }
+
+.report-nav { display: flex; align-items: center; gap: 12px; }

@@ -4,14 +4,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ project_name }} · 图书馆预约报告</title>
+    <title>图书馆预约手记 · {{ project_name }}</title>
     <link rel="stylesheet" href="/static/library.css" />
   </head>
   <body>
     <main>
       <header>
         {{ project_link() }}
-        <a class="back" href="/?module=library">← 返回查询</a>
+        <nav aria-label="查询导航" class="report-nav">
+          {% if not example %}
+          <a class="back" href="/?module=library&amp;login=new">切换账号</a>
+          {% endif %}
+          <a class="back" href="/?module=library">← 返回查询</a>
+        </nav>
       </header>
       <div class="intro">
         <div>

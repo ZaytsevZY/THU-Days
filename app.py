@@ -8,17 +8,17 @@ from fastapi.responses import HTMLResponse
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
 from playwright.async_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeout
+import asyncio
 import base64
 import json
 import requests
 import os
 from typing import Dict, List
-from functools import partial
 from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
-app = FastAPI(title="THU-Days · 清华日常", description="食堂消费与图书馆预约统计")
+app = FastAPI(title="THU-Days · 清华食堂与图书馆统计", description="食堂消费与图书馆预约统计")
 
 # 创建静态文件和模板目录
 if not os.path.exists("static"):
@@ -78,7 +78,7 @@ async def chrome_devtools():
 @app.post("/api/library")
 async def analyze_consumption(
     request: Request,
-    idserial: str = Form(...),
+    idserial: str = Form(default=""),
     servicehall: str = Form(default=""),
     start_date: str = Form(default="2025-01-01"),
     session_key: str = Form(default=""),
@@ -87,6 +87,8 @@ async def analyze_consumption(
 ) -> Dict:
     library = request.url.path == "/api/library"
     if servicehall and not library:
+        if not idserial.strip():
+            return {"success": False, "error": "服务代码查询需要学号"}
         return await analyze_with_service_code(idserial, servicehall, start_date, end_date)
 
     origin = request.headers.get("origin")
@@ -99,22 +101,30 @@ async def analyze_consumption(
         return {"success": False, "error": "请从本机首页发起登录查询"}
 
     try:
-        if date.fromisoformat(start_date) > date.fromisoformat(end_date) or not idserial.strip():
-            return {"success": False, "error": "请检查学号和查询日期"}
-        prefill = partial(prefill_campus_login, reuse_login=bool(session_key))
-        async with query_browser(session_key, idserial.strip(), reauthenticate) as context:
+        if date.fromisoformat(start_date) > date.fromisoformat(end_date):
+            return {"success": False, "error": "请检查查询日期"}
+        host = "seat.lib.tsinghua.edu.cn" if library else "card.tsinghua.edu.cn"
+        async with query_browser(session_key, host, reauthenticate) as (context, session):
+            async def on_login(page):
+                if await prepare_campus_login(page, reuse_login=bool(session_key)):
+                    session.signed_in_again()
+
             if library:
-                report = await library_report(context, idserial.strip(), start_date, end_date, prefill)
-                return {"success": True, "report": report}
-            records = await fetch_using_browser(context, idserial.strip(), start_date, end_date, prefill)
+                report = await library_report(context, start_date, end_date, on_login)
+                result = {"success": True, "report": report}
+            else:
+                records = await fetch_using_browser(context, start_date, end_date, on_login)
+                result = analyze_records(records, start_date, end_date)
+            return {**result, "report_scope": session.report_scope}
+    except CardAccountUnavailable:
+        return {"success": False, "error": "校园卡未显示当前账户信息，请重新打开查询。"}
     except PlaywrightTimeout:
         return {"success": False, "error": "学校页面加载或登录超时，请重试"}
     except PlaywrightError:
         return {"success": False, "error": "Chrome 无法启动、窗口已关闭，或学校网站连接失败"}
     except (ValueError, KeyError, TypeError):
-        return {"success": False, "error": "未能读取完整记录，请检查查询日期，并确认已用本人学号登录"}
+        return {"success": False, "error": "未能读取完整记录，请检查查询日期后重试"}
 
-    return analyze_records(records, start_date, end_date)
 
 @app.get("/api/analyze")
 async def analyze_consumption_get(
@@ -176,43 +186,92 @@ def is_campus_card_account_page(url):
     )
 
 
-async def prefill_campus_login(page, student_id, *, reuse_login=False):
-    # The official form provides separate account fields for password and passkey login.
-    await page.evaluate(
-        """({ origin, studentId, reuseLogin }) => {
-            if (location.origin !== origin) return;
-            if (reuseLogin) {
-                const options = document.querySelectorAll('input[type="checkbox"][name="singleLogin"]');
+async def prepare_campus_login(page, *, reuse_login):
+    # Only toggle the university SSO option. Credentials are entered by the user.
+    return await page.evaluate(
+        """({ origin, reuse }) => {
+            if (location.origin !== origin) return false;
+            const options = document.querySelectorAll('input[type="checkbox"][name="singleLogin"]');
+            if (reuse) {
                 for (const option of options) {
                     if (!option.disabled && !option.checked) option.click();
                 }
             }
-            const fields = document.querySelectorAll(
-                'input[type="text"][name="i_user"], input[type="text"][name="username"]'
-            );
-            for (const field of fields) {
-                if (field.value || field.disabled || field.readOnly) continue;
-                field.value = studentId;
-                field.dispatchEvent(new Event("input", { bubbles: true }));
-                field.dispatchEvent(new Event("change", { bubbles: true }));
-            }
+            return !!document.querySelector('form input[name="i_user"], form input[name="username"]');
         }""",
-        {"origin": CAMPUS_LOGIN_ORIGIN, "studentId": student_id, "reuseLogin": reuse_login},
+        {"origin": CAMPUS_LOGIN_ORIGIN, "reuse": reuse_login},
     )
 
 
-async def fetch_using_browser(context, idserial, start_date, end_date, prefill):
-    page = await context.new_page()
-    await page.goto(f"{CAMPUS_CARD_ORIGIN}/userselftrade", wait_until="domcontentloaded")
-    login_url = urlsplit(page.url)
-    if f"{login_url.scheme}://{login_url.netloc}" == CAMPUS_LOGIN_ORIGIN:
+class CardAccountUnavailable(ValueError):
+    pass
+
+
+def own_trade_account(request):
+    """Identify the account used by the campus card page's own trade-list query."""
+    url = urlsplit(request.url)
+    if (url.scheme, url.netloc, url.path) != ("https", "card.tsinghua.edu.cn", "/business/querySelfTradeList"):
+        return None
+    account = parse_qs(url.query).get("idserial", [""])[0]
+    if not account and request.post_data:
         try:
-            await prefill(page, idserial)
-        except PlaywrightError:
-            # Authentication may already have navigated away from the form.
-            if page.is_closed():
-                raise
-    await page.wait_for_url(is_campus_card_account_page, timeout=180_000, wait_until="domcontentloaded")
+            fields = request.post_data_json
+        except (ValueError, PlaywrightError):
+            fields = {}
+        if isinstance(fields, dict):
+            account = fields.get("idserial")
+    return str(account).strip() if account else None
+
+
+async def fetch_using_browser(context, start_date, end_date, on_login):
+    page = await context.new_page()
+    account = asyncio.get_running_loop().create_future()
+
+    def observe(request):
+        if not account.done():
+            value = own_trade_account(request)
+            if value:
+                account.set_result(value)
+
+    page.on("request", observe)
+    trade_url = f"{CAMPUS_CARD_ORIGIN}/userselftrade"
+    try:
+        await page.goto(trade_url, wait_until="domcontentloaded")
+        if page.url.startswith(CAMPUS_LOGIN_ORIGIN + "/"):
+            try:
+                await on_login(page)
+            except PlaywrightError:
+                if page.is_closed():
+                    raise
+        await page.wait_for_url(is_campus_card_account_page, timeout=180_000, wait_until="domcontentloaded")
+        if urlsplit(page.url).path.rstrip("/") != "/userselftrade":
+            await page.goto(trade_url, wait_until="domcontentloaded")
+        if not account.done():
+            search = page.get_by_role("button", name="查询", exact=True)
+            if await search.count() and await search.first.is_visible():
+                await search.first.click()
+        try:
+            idserial = await asyncio.wait_for(account, timeout=5)
+        except asyncio.TimeoutError:
+            # Some portal versions disclose the student number only on the profile.
+            await page.goto(f"{CAMPUS_CARD_ORIGIN}/userInfo", wait_until="domcontentloaded")
+            try:
+                value = await page.wait_for_function(
+                    r"""origin => {
+                        if (location.origin !== origin) return false;
+                        const field = document.querySelector('[name="idserial"], #idserial');
+                        const id = (field?.value || field?.textContent || '').trim();
+                        if (/^[a-z0-9-]+$/i.test(id)) return id;
+                        return document.body.innerText.match(
+                            /(?:学工号|学号|工号)[\s：:]*([A-Za-z0-9-]{5,})(?=\s|$)/
+                        )?.[1] || false;
+                    }""", arg=CAMPUS_CARD_ORIGIN, timeout=8000)
+                idserial = await value.json_value()
+            except PlaywrightTimeout as error:
+                raise CardAccountUnavailable() from error
+    finally:
+        page.remove_listener("request", observe)
+        account.cancel()
 
     async def fetch_page(url):
         # Playwright shares the browser context's cookies with its request client.

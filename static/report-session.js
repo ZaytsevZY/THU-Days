@@ -15,12 +15,12 @@ const reportSession = {
       return null;
     }
   },
-  save(report, module, student) {
-    if (student !== sessionStorage.getItem("thu-report-owner")) {
+  save(report, module, scope) {
+    if (scope !== sessionStorage.getItem("thu-report-scope")) {
       for (const service of ["library", "dining"])
         sessionStorage.removeItem(this.key(service));
     }
     sessionStorage.setItem(this.key(module), JSON.stringify(report));
-    sessionStorage.setItem("thu-report-owner", student);
+    sessionStorage.setItem("thu-report-scope", scope);
   },
 };

@@ -4,7 +4,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{{ project_name }} · {{ "图书馆预约" if library else "食堂账本" }}</title>
+    <title>{{ "图书馆预约统计" if library else "食堂消费统计" }} · {{ project_name }}</title>
     <link rel="stylesheet" href="/static/site.css" />
   </head>
   <body class="login {{ 'library' if library else 'dining' }}" data-module="{{ 'library' if library else 'dining' }}">
@@ -30,16 +30,8 @@
       <section class="signin">
         <div class="formbox">
           <h2>{{ "查询座位预约" if library else "查询校园卡账单" }}</h2>
-          <p>{{ "按预约开始日期查看已使用的座位记录。" if library else "按消费日期查看食堂与档口的校园卡流水。" }}</p>
+          <p>选择日期后前往清华统一身份认证，登录后即可查看统计。</p>
           <form id="query">
-            <label
-              >学号<input
-                id="student"
-                name="idserial"
-                autocomplete="off"
-                required
-                placeholder="输入本人学号"
-            /></label>
             <div class="dateshead">
               <span>查询时段</span
               ><button type="button" id="year">选择今年</button>
@@ -52,10 +44,8 @@
               /></label>
             </div>
             <button class="primary" type="submit">
-              <span id="loginLabel">{{ "查询预约记录" if library else "查询消费账单" }}</span><span aria-hidden="true">→</span>
+              <span>前往查询</span><span aria-hidden="true">→</span>
             </button>
-            <button type="submit" class="reauth" id="reauth" hidden>重新登录并查询</button>
-            <p class="sso-note">学校登录页默认勾选「统一登录」，方便切换查询，可在登录时取消。</p>
             <p id="status" role="status"></p>
           </form>
           <a id="resume" class="resume" href="{{ '/library' if library else '/report' }}" hidden>
