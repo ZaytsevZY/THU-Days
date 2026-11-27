@@ -4,29 +4,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{{ project_name }} · 查询账单</title>
+    <title>{{ project_name }} · {{ "图书馆预约" if library else "食堂账本" }}</title>
     <link rel="stylesheet" href="/static/site.css" />
   </head>
-  <body class="login">
+  <body class="login {{ 'library' if library else 'dining' }}" data-module="{{ 'library' if library else 'dining' }}">
     <main class="entrance">
       <section class="scene">
         {{ project_link() }}
         <div class="scene-title">
-          <h1>我的食堂账本</h1>
-          <p>从一笔笔校园卡消费，看见自己常去的食堂。</p>
+          <nav class="module-choice" aria-label="查询项目">
+            <a href="/" {% if not library %}aria-current="page"{% endif %}>食堂</a>
+            <a href="/?module=library" {% if library %}aria-current="page"{% endif %}>图书馆</a>
+          </nav>
+          <h1>{{ "我的图书馆手记" if library else "我的食堂账本" }}</h1>
+          <p>{{ "翻开预约年历，看看常坐的位置和留给阅读的时间。" if library else "从一笔笔校园卡消费，看见自己常去的食堂。" }}</p>
         </div>
         <img
           class="lunch-art"
-          src="/static/taoliyuan-lunch.svg"
+          src="/static/{{ 'library-desk.svg' if library else 'taoliyuan-lunch.svg' }}"
           width="760"
           height="495"
-          alt="桃李园圆窗前，紫色托盘上有麻辣香锅、一双筷子、紫色封膜的杯装酸梅汤和一盘两个包子。"
+          alt="{{ "拱窗旁的自习桌上，台灯照着摊开的书。" if library else "桃李园圆窗前，青绿托盘上有麻辣香锅、筷子、紫膜酸梅汤和两个包子。" }}"
         />
       </section>
       <section class="signin">
         <div class="formbox">
-          <h2>查询校园卡账单</h2>
-          <p>学号会自动填入清华登录页，完成认证后即可查看账单。</p>
+          <h2>{{ "查询座位预约" if library else "查询校园卡账单" }}</h2>
+          <p>{{ "按预约开始日期查看已使用的座位记录。" if library else "按消费日期查看食堂与档口的校园卡流水。" }}</p>
           <form id="query">
             <label
               >学号<input
@@ -48,15 +52,17 @@
               /></label>
             </div>
             <button class="primary" type="submit">
-              <span id="loginLabel">登录并查看账单</span><span aria-hidden="true">→</span>
+              <span id="loginLabel">{{ "查询预约记录" if library else "查询消费账单" }}</span><span aria-hidden="true">→</span>
             </button>
+            <button type="submit" class="reauth" id="reauth" hidden>重新登录并查询</button>
+            <p class="sso-note">学校登录页默认勾选「统一登录」，方便切换查询，可在登录时取消。</p>
             <p id="status" role="status"></p>
           </form>
-          <a id="resume" class="resume" href="/report" hidden>
-            <strong>返回上次消费账单</strong><small id="resumePeriod"></small>
+          <a id="resume" class="resume" href="{{ '/library' if library else '/report' }}" hidden>
+            <strong>{{ "返回上次预约报告" if library else "返回上次消费账单" }}</strong><small id="resumePeriod"></small>
             <span aria-hidden="true">→</span>
           </a>
-          <a class="example" href="/report/example">仅预览样例</a>
+          <a class="example" href="{{ '/library/example' if library else '/report/example' }}">仅预览样例</a>
         </div>
       </section>
     </main>

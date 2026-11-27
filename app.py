@@ -1,3 +1,5 @@
+from campus_session import query_browser
+from library_seats import library_report, sample_report
 from fastapi import FastAPI, Request, Form, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
@@ -5,17 +7,18 @@ from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
-from playwright.async_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeout, async_playwright
+from playwright.async_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeout
 import base64
 import json
 import requests
 import os
 from typing import Dict, List
+from functools import partial
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-app = FastAPI(title="清华大学食堂消费分析", description="网页版食堂消费数据分析工具")
+app = FastAPI(title="THU-Days · 清华日常", description="食堂消费与图书馆预约统计")
 
 # 创建静态文件和模板目录
 if not os.path.exists("static"):
@@ -43,7 +46,7 @@ def decrypt_aes_ecb(encrypted_data: str) -> str:
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
     """主页"""
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse("index.html", {"request": request, "library": request.query_params.get("module") == "library"})
 
 @app.get("/report", response_class=HTMLResponse)
 async def report_page(request: Request):
@@ -59,20 +62,31 @@ async def example_page(request: Request):
     return templates.TemplateResponse("report.html", {"request": request, "example": example})
 
 
+@app.get("/library", response_class=HTMLResponse)
+@app.get("/library/example", response_class=HTMLResponse)
+async def library_page(request: Request):
+    example = sample_report() if request.url.path.endswith("/example") else None
+    return templates.TemplateResponse("library.html", {"request": request, "example": example})
+
+
 @app.get("/.well-known/appspecific/com.chrome.devtools.json")
 async def chrome_devtools():
     """处理Chrome开发者工具请求"""
     return {"status": "ok", "message": "Chrome devtools endpoint"}
 
 @app.post("/api/analyze")
+@app.post("/api/library")
 async def analyze_consumption(
     request: Request,
     idserial: str = Form(...),
     servicehall: str = Form(default=""),
     start_date: str = Form(default="2025-01-01"),
+    session_key: str = Form(default=""),
+    reauthenticate: bool = Form(default=False),
     end_date: str = Form(default="2025-12-31")
 ) -> Dict:
-    if servicehall:
+    library = request.url.path == "/api/library"
+    if servicehall and not library:
         return await analyze_with_service_code(idserial, servicehall, start_date, end_date)
 
     origin = request.headers.get("origin")
@@ -82,16 +96,23 @@ async def analyze_consumption(
         or request.url.hostname not in LOOPBACK_HOSTS
         or origin != f"{request.url.scheme}://{request.url.netloc}"
     ):
-        return {"success": False, "error": "请从本机分析页面发起校园卡登录查询"}
+        return {"success": False, "error": "请从本机首页发起登录查询"}
 
     try:
-        records = await fetch_using_browser(idserial, start_date, end_date)
+        if date.fromisoformat(start_date) > date.fromisoformat(end_date) or not idserial.strip():
+            return {"success": False, "error": "请检查学号和查询日期"}
+        prefill = partial(prefill_campus_login, reuse_login=bool(session_key))
+        async with query_browser(session_key, idserial.strip(), reauthenticate) as context:
+            if library:
+                report = await library_report(context, idserial.strip(), start_date, end_date, prefill)
+                return {"success": True, "report": report}
+            records = await fetch_using_browser(context, idserial.strip(), start_date, end_date, prefill)
     except PlaywrightTimeout:
-        return {"success": False, "error": "校园卡页面加载或登录超时，请重试"}
+        return {"success": False, "error": "学校页面加载或登录超时，请重试"}
     except PlaywrightError:
-        return {"success": False, "error": "Chrome 无法启动、窗口已关闭，或校园卡网站连接失败"}
+        return {"success": False, "error": "Chrome 无法启动、窗口已关闭，或学校网站连接失败"}
     except (ValueError, KeyError, TypeError):
-        return {"success": False, "error": "校园卡网站未返回有效流水，请确认已登录并填写本人学号"}
+        return {"success": False, "error": "未能读取完整记录，请检查查询日期，并确认已用本人学号登录"}
 
     return analyze_records(records, start_date, end_date)
 
@@ -155,11 +176,17 @@ def is_campus_card_account_page(url):
     )
 
 
-async def prefill_campus_login(page, student_id):
+async def prefill_campus_login(page, student_id, *, reuse_login=False):
     # The official form provides separate account fields for password and passkey login.
     await page.evaluate(
-        """({ origin, studentId }) => {
+        """({ origin, studentId, reuseLogin }) => {
             if (location.origin !== origin) return;
+            if (reuseLogin) {
+                const options = document.querySelectorAll('input[type="checkbox"][name="singleLogin"]');
+                for (const option of options) {
+                    if (!option.disabled && !option.checked) option.click();
+                }
+            }
             const fields = document.querySelectorAll(
                 'input[type="text"][name="i_user"], input[type="text"][name="username"]'
             );
@@ -170,40 +197,35 @@ async def prefill_campus_login(page, student_id):
                 field.dispatchEvent(new Event("change", { bubbles: true }));
             }
         }""",
-        {"origin": CAMPUS_LOGIN_ORIGIN, "studentId": student_id},
+        {"origin": CAMPUS_LOGIN_ORIGIN, "studentId": student_id, "reuseLogin": reuse_login},
     )
 
 
-async def fetch_using_browser(idserial, start_date, end_date):
-    async with async_playwright() as playwright:
-        browser = await playwright.chromium.launch(channel="chrome", headless=False)
+async def fetch_using_browser(context, idserial, start_date, end_date, prefill):
+    page = await context.new_page()
+    await page.goto(f"{CAMPUS_CARD_ORIGIN}/userselftrade", wait_until="domcontentloaded")
+    login_url = urlsplit(page.url)
+    if f"{login_url.scheme}://{login_url.netloc}" == CAMPUS_LOGIN_ORIGIN:
         try:
-            context = await browser.new_context()
-            page = await context.new_page()
-            await page.goto(f"{CAMPUS_CARD_ORIGIN}/userselftrade", wait_until="domcontentloaded")
-            login_url = urlsplit(page.url)
-            if f"{login_url.scheme}://{login_url.netloc}" == CAMPUS_LOGIN_ORIGIN:
-                try:
-                    await prefill_campus_login(page, idserial)
-                except PlaywrightError:
-                    # Authentication may already have navigated away from the form.
-                    if page.is_closed():
-                        raise
-            await page.wait_for_url(is_campus_card_account_page, timeout=180_000, wait_until="domcontentloaded")
+            await prefill(page, idserial)
+        except PlaywrightError:
+            # Authentication may already have navigated away from the form.
+            if page.is_closed():
+                raise
+    await page.wait_for_url(is_campus_card_account_page, timeout=180_000, wait_until="domcontentloaded")
 
-            async def fetch_page(url):
-                # Playwright shares the browser context's cookies with its request client.
-                response = await context.request.post(url, max_redirects=0)
-                try:
-                    if not response.ok:
-                        raise ValueError("Campus card query failed")
-                    return await response.json()
-                finally:
-                    await response.dispose()
-
-            return await fetch_all_records(fetch_page, idserial, start_date, end_date)
+    async def fetch_page(url):
+        # Playwright shares the browser context's cookies with its request client.
+        response = await context.request.post(url, max_redirects=0)
+        try:
+            if not response.ok:
+                raise ValueError("Campus card query failed")
+            return await response.json()
         finally:
-            await browser.close()
+            await response.dispose()
+
+    return await fetch_all_records(fetch_page, idserial, start_date, end_date)
+
 
 def analyze_monthly_stall_trends(records):
     """

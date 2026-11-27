@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 495" role="img" aria-label="窗边的自习桌、台灯和摊开的书">
+<defs><clipPath id="glass"><path d="M215 286V146a117 117 0 01234 0v140z"/></clipPath><pattern id="wood" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8l8-8" stroke="#725f4526"/></pattern></defs>
+<ellipse cx="380" cy="410" rx="301" ry="22" fill="#dcd0d8"/>
+<g stroke="#514359" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M202 290V145a130 130 0 01260 0v145z" fill="#d6c8a8"/><path d="M215 286V146a117 117 0 01234 0v140z" fill="#f6edcd"/>
+<g clip-path="url(#glass)"><circle cx="390" cy="105" r="23" fill="#e6bb77" stroke="none"/><path d="M191 240q22-63 55-30 0-74 50-61 23-39 47 10 66-44 74 7 44-3 61 45v88H191z" fill="#a6b99a" stroke="none"/><path d="M333 30v257m-118-123h240" fill="none" stroke="#837c61" stroke-width="7"/></g>
+<path d="M193 287h278v12H193z" fill="#bdab89"/>
+<path d="M124 334l72-39h408l55 39v18H124z" fill="#d2b991"/><path d="M124 335h535v17H124z" fill="url(#wood)"/><path d="M152 353h16l-9 61h-12zm461 0h17l9 61h-12z" fill="#ad9576"/>
+<path d="M211 291q-18-9-38-5l18-54 54-43 8 8-51 43-15 44 25 2z" fill="#95849e"/><path d="M222 188q15-27 43-16l17 32-62 10z" fill="#766183"/><path d="M217 212l69-13 3 7-70 14z" fill="#dbc791"/><ellipse cx="199" cy="299" rx="38" ry="7" fill="#95819e"/>
+<path d="M282 313q46-14 78 1 33-18 87-16l23 24q-57-2-108 16-49-13-101-10z" fill="#756581"/><path d="M288 303q37-9 71 5 26-17 80-17l22 27q-56 0-100 15-46-12-91-9z" fill="#fff5d8"/><path d="M359 308l2 25m-64-23q23-4 45 2m-49 4q25-3 48 2m36-10q24-9 52-10m-48 15q26-8 53-9" fill="none" stroke="#bcae8b" stroke-width="2"/>
+<path d="M497 297l65-8 24 9v9l-68 8-21-8z" fill="#947b99"/><path d="M494 283l62-7 25 9v10l-66 7-21-8z" fill="#ceae81"/><path d="M501 268l53-7 22 8v10l-55 6-20-7z" fill="#a18aaa"/>
+</g></svg>

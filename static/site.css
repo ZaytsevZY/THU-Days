@@ -121,11 +121,38 @@ p {
   .back { white-space: nowrap; }
 }
 .login {
-  --ink: #382944;
-  --sub: #706475;
-  --plum: #694082;
-  background: #eeebef;
+  --ink: #273f32;
+  --sub: #566b5d;
+  --accent: #326346;
+  --tint: #e6efdd;
+  --edge: #c6d4c1;
+  background: #e6ebdf;
 }
+.login.library {
+  --ink: #403448;
+  --sub: #716575;
+  --accent: #695172;
+  --tint: #f0e6ef;
+  --edge: #d7cad7;
+  background: #ede8ed;
+}
+.module-choice {
+  display: inline-flex;
+  padding: 3px;
+  margin-bottom: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: #fffaf0;
+}
+.module-choice a {
+  border-radius: 20px;
+  padding: 5px 19px;
+  color: var(--sub);
+  font-weight: 600;
+  text-decoration: none;
+}
+.module-choice a[aria-current="page"] { background: var(--accent); color: white; }
+.reauth { background: transparent; color: var(--accent); padding: 8px 0 0; text-decoration: underline; font-size: 13px; }
 .entrance {
   max-width: 1540px;
   min-height: 100svh;
@@ -141,10 +168,10 @@ p {
   flex-direction: column;
   justify-content: center;
   overflow: hidden;
-  color: #4d315f;
+  color: var(--ink);
   background:
-    radial-gradient(ellipse at 12% 16%, #fffbeb, transparent 66%), #f6efe6;
-  border: 1px solid #e2d7d9;
+    radial-gradient(ellipse at 12% 16%, #fff9dc, transparent 70%), var(--tint);
+  border: 1px solid var(--edge);
   border-radius: 22px 0 0 22px;
   padding: clamp(22px, 3vw, 48px) 0 10px;
 }
@@ -161,7 +188,7 @@ p {
 }
 .scene p {
   margin-top: 12px;
-  color: #786374;
+  color: var(--sub);
 }
 .lunch-art {
   display: block;
@@ -199,7 +226,7 @@ p {
   min-width: 0;
   width: 100%;
   height: 44px;
-  border: 1px solid #d2c7d4;
+  border: 1px solid var(--edge);
   background: white;
   border-radius: 8px;
   padding: 0 10px;
@@ -213,8 +240,8 @@ p {
   font-size: 13px;
 }
 .dateshead button {
-  background: #eee4f2;
-  color: #634077;
+  background: var(--tint);
+  color: var(--accent);
   padding: 4px 12px;
   border-radius: 18px;
   font-size: 12px;
@@ -232,7 +259,7 @@ p {
 .primary {
   margin-top: 23px;
   border-radius: 9px;
-  background: var(--plum);
+  background: var(--accent);
   color: white;
   padding: 12px 16px;
   font-weight: 600;
@@ -241,7 +268,7 @@ p {
   justify-content: space-between;
 }
 .primary:hover {
-  background: #553069;
+  filter: brightness(.90);
 }
 .resume {
   display: grid;
@@ -249,13 +276,13 @@ p {
   align-items: center;
   margin-top: 12px;
   padding: 10px 15px;
-  border: 1px solid #d2c7d4;
+  border: 1px solid var(--edge);
   border-radius: 9px;
-  color: var(--plum);
+  color: var(--accent);
   text-decoration: none;
 }
 .resume:hover {
-  background: #f5f0f6;
+  background: var(--tint);
 }
 .resume small {
   grid-column: 1;
@@ -278,8 +305,9 @@ p {
   display: inline-block;
   font-size: 13px;
   margin-top: 18px;
-  color: var(--plum);
+  color: var(--accent);
 }
+.sso-note { margin-top: 8px; font-size: 12px; color: var(--sub); }
 #status {
   color: #714b2b;
   font-size: 13px;

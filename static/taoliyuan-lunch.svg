@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 495" role="img" aria-labelledby="title desc">
   <title id="title">桃李园午餐</title>
-  <desc id="desc">桃李园的圆形窗前，淡紫托盘上放着麻辣香锅、一双筷子、紫膜封口的杯装酸梅汤，以及一盘两个包子。</desc>
+  <desc id="desc">桃李园的圆形窗前，青绿托盘上放着麻辣香锅、一双筷子、紫膜封口的杯装酸梅汤，以及一盘两个包子。</desc>
   <defs>
     <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse">
       <circle cx="2" cy="2" r="1" fill="#78668c"/>
@@ -9,9 +9,9 @@
       <path d="M0 0v5" stroke="#837092" stroke-width="1"/>
     </pattern>
     <pattern id="glass" width="19" height="17" patternUnits="userSpaceOnUse">
-      <path fill="#ddd2e4" d="M0 0h19v17H0z"/>
-      <path fill="#c1b3d0" d="M1 2h15v12H1z"/>
-      <path d="M4 13l9-10" stroke="#f6eef7" stroke-width="2"/>
+      <path fill="#d6dfcb" d="M0 0h19v17H0z"/>
+      <path fill="#b8cab2" d="M1 2h15v12H1z"/>
+      <path d="M4 13l9-10" stroke="#f4f6e7" stroke-width="2"/>
     </pattern>
     <clipPath id="wok-rim"><ellipse cx="272" cy="277" rx="104" ry="41"/></clipPath>
     <g id="bun" stroke="#694d64" stroke-linejoin="round" stroke-linecap="round">
@@ -60,38 +60,38 @@
     <path d="M602 53q15 0 20-5 6-12 17-9 10-10 21 1 10 0 17 8h26"/>
     <path d="M213 71q7 0 10 5 3-7 9-9m14 0q5 1 7 4 2-5 6-6"/>
   </g>
-  <g stroke="#88728f" stroke-width="2.2" stroke-linejoin="round" fill="#f2e8eb">
+  <g stroke="#748774" stroke-width="2.2" stroke-linejoin="round" fill="#e8eddf">
     <path d="M286 183q36-39 134-45l188 8q48 1 69 24l-1 53-390-5z"/>
     <path d="M293 180q69-37 166-36l151 8q40 2 64 19l-1 13q-23-16-66-18l-149-8q-96 0-165 35z" fill="url(#glass)"/>
     <path d="M289 198q74-32 158-30l161 8q38 2 65 16v9q-33-15-65-16l-165-8q-80-2-154 31z" fill="url(#glass)"/>
     <path d="m420 121 35-6 4 106-38 1z" fill="url(#hatch)"/>
     <path d="m452 89 108-1 2 133-109 2z"/>
-    <path d="m560 88 14 7 1 125-13 1z" fill="#c5b8cc"/>
+    <path d="m560 88 14 7 1 125-13 1z" fill="#bdccb4"/>
     <path d="M462 101h88v76h-88z" fill="url(#glass)"/>
-    <circle cx="506" cy="135" r="34" fill="#d8ccdf" stroke-width="4"/>
+    <circle cx="506" cy="135" r="34" fill="#d3dcc7" stroke-width="4"/>
     <path d="m483 110 23 26 24-26m-24 26v30" fill="none" stroke-width="4"/>
-    <path d="m451 181 111-1 11 7-126 2z" fill="#b7a7c4"/>
+    <path d="m451 181 111-1 11 7-126 2z" fill="#aabca4"/>
     <path d="M465 192h84v30h-84z" fill="url(#glass)"/>
-    <path d="M483 222v-27h45v27m-22-27v27" fill="#c6b6cc"/>
-    <rect x="478" y="166" width="55" height="16" rx="1" fill="#74607f"/>
+    <path d="M483 222v-27h45v27m-22-27v27" fill="#c4d1b7"/>
+    <rect x="478" y="166" width="55" height="16" rx="1" fill="#60755e"/>
     <text x="506" y="178" text-anchor="middle" font-size="12" font-family="serif" fill="#fff6e6" stroke="none" letter-spacing="3">桃李园</text>
     <path d="M272 222q176 4 394 5m-353 5q177 3 312 3" fill="none" stroke="#ac98af"/>
   </g>
-  <g stroke="#8d7d97" stroke-width="2" stroke-linecap="round">
-    <path d="M620 181q-12-16-3-27-4-12 7-23 2-20 15-24 15-1 19 18 13 5 11 23 10 11 0 25-8 11-25 10z" fill="#c4bacb"/>
+  <g stroke="#82927a" stroke-width="2" stroke-linecap="round">
+    <path d="M620 181q-12-16-3-27-4-12 7-23 2-20 15-24 15-1 19 18 13 5 11 23 10 11 0 25-8 11-25 10z" fill="#a9c09d"/>
     <path d="M642 218v-75m1 29 12-14m-13 6-10-12" fill="none"/>
-    <path d="M269 188q-8-13 3-24-2-15 7-23 6-15 17-12 10 3 11 18 11 8 8 20 8 13-3 20-18 9-43 1z" fill="#d9cedd"/>
+    <path d="M269 188q-8-13 3-24-2-15 7-23 6-15 17-12 10 3 11 18 11 8 8 20 8 13-3 20-18 9-43 1z" fill="#c7d7b8"/>
     <path d="M294 215v-59m0 21-10-9m10-2 8-8" fill="none"/>
   </g>
 
   <!-- Foreshortened enamel tray with rolled edges. -->
   <path d="M96 311q-13-9 6-16l359-67q15-3 33 7l203 116q24 16 1 24L331 466q-18 4-36-6z" fill="#806a90" opacity=".18"/>
-  <g stroke="#65466e" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M76 293q-10-12 9-17l363-68q17-4 31 4l210 117q19 12 12 24l-7 5-378 92q-12 3-25-5L80 308q-6-5-4-15z" fill="#a588bd" stroke-width="3.5"/>
-    <path d="M79 290q-9-8 8-13l363-69q15-2 29 5l211 117q15 8 0 14l-377 93q-11 3-23-4z" fill="#d8c6e9" stroke-width="3"/>
-    <path d="m101 287 351-65q10-2 21 4l196 107-359 87z" fill="#c1a9d7" stroke-width="2"/>
-    <path d="m105 286 205 129 356-84M93 300l205 134" fill="none" stroke="#efe3f2" stroke-width="3"/>
-    <path d="m367 255 101 61 114-26m-112 30-89 60" fill="none" stroke="#aa8bbb" stroke-width="3"/>
+  <g stroke="#44644c" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M76 293q-10-12 9-17l363-68q17-4 31 4l210 117q19 12 12 24l-7 5-378 92q-12 3-25-5L80 308q-6-5-4-15z" fill="#84a887" stroke-width="3.5"/>
+    <path d="M79 290q-9-8 8-13l363-69q15-2 29 5l211 117q15 8 0 14l-377 93q-11 3-23-4z" fill="#ccdfb4" stroke-width="3"/>
+    <path d="m101 287 351-65q10-2 21 4l196 107-359 87z" fill="#abc797" stroke-width="2"/>
+    <path d="m105 286 205 129 356-84M93 300l205 134" fill="none" stroke="#e5f0ce" stroke-width="3"/>
+    <path d="m367 255 101 61 114-26m-112 30-89 60" fill="none" stroke="#87a980" stroke-width="3"/>
   </g>
 
   <!-- Tapered clear cup, filled with plum juice and heat-sealed at the rim. -->
