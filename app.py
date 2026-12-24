@@ -12,7 +12,6 @@ import asyncio
 import base64
 import json
 import requests
-import os
 from typing import Dict, List
 from datetime import date, datetime
 from pathlib import Path
@@ -20,14 +19,9 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 app = FastAPI(title="THU-Days · 清华食堂与图书馆统计", description="食堂消费与图书馆预约统计")
 
-# 创建静态文件和模板目录
-if not os.path.exists("static"):
-    os.makedirs("static")
-if not os.path.exists("templates"):
-    os.makedirs("templates")
-
-app.mount("/static", StaticFiles(directory="static"), name="static")
-templates = Jinja2Templates(directory="templates")
+BASE_DIR = Path(__file__).resolve().parent
+app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 CAMPUS_CARD_ORIGIN = "https://card.tsinghua.edu.cn"
 CAMPUS_LOGIN_ORIGIN = "https://id.tsinghua.edu.cn"
 LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "::1"}
@@ -55,7 +49,7 @@ async def report_page(request: Request):
 
 @app.get("/report/example", response_class=HTMLResponse)
 async def example_page(request: Request):
-    path = Path(__file__).with_name("detailed_records.json")
+    path = Path(__file__).with_name("sample_dining.json")
     records = json.loads(path.read_text(encoding="utf-8"))
     dates = sorted(str(row["txdate"])[:10] for row in records)
     example = dining_report(records, dates[0], dates[-1])

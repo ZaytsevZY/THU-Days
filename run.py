@@ -12,7 +12,8 @@ class BrowserServer(uvicorn.Server):
     async def startup(self, sockets=None):
         await super().startup(sockets=sockets)
         if self.started:
-            url = f"http://{self.config.host}:{self.config.port}/"
+            port = self.servers[0].sockets[0].getsockname()[1]
+            url = f"http://{self.config.host}:{port}/"
             Thread(target=webbrowser.open, args=(url,), daemon=True).start()
 
 

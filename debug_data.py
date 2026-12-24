@@ -158,8 +158,10 @@ def fetch_and_debug(idserial, servicehall, start_date="2025-01-01", end_date="20
     return monthly_data
 
 if __name__ == "__main__":
-    idserial = "2022012107"
-    servicehall = "NWMyOTUwMGYtZmY4Yi00ZjE5LTgzZTctODQ5MDk1ZmQzZThi"
+    from getpass import getpass
+
+    idserial = input("请输入学号: ").strip()
+    servicehall = getpass("请输入服务代码: ").strip()
 
     debug_result = fetch_and_debug(idserial, servicehall)
 

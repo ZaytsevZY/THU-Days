@@ -1,0 +1,6 @@
+# Old screenshots are not required to build or run the app.
+/card.png export-ignore
+/servicehall.png export-ignore
+/demo.png export-ignore
+/README.assets/[123].png export-ignore
+/README.assets/thu-eats-*.png export-ignore

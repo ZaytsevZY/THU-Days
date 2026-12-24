@@ -1,0 +1,37 @@
+name: Portable desktop builds
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/portable.yml
+      - build_portable.py
+      - portable.py
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15, macos-15-intel, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - run: python build_portable.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: THU-Days-${{ matrix.os }}
+          path: |
+            dist/THU-Days-*.zip
+            dist/THU-Days-*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
