@@ -51,8 +51,7 @@ form.onsubmit = async (event) => {
   const button = form.querySelector("[type=submit]");
   if (button.disabled) return;
   button.disabled = true;
-  statusLine.textContent =
-    "正在查询。如学校需要认证，请在新开的 Chrome 窗口完成登录。";
+  statusLine.textContent = "正在前往学校网站…";
   try {
     const data = new FormData(form);
     let key = sessionStorage.getItem("thu-tab-session");
@@ -60,6 +59,12 @@ form.onsubmit = async (event) => {
       key = crypto.randomUUID();
       sessionStorage.setItem("thu-tab-session", key);
     }
+    if (typeof window.thuDaysQuery === "function") {
+      const accepted = await window.thuDaysQuery(service, start.value, end.value, key);
+      if (!accepted) throw new Error("已有查询正在进行，请稍后重试。");
+      return;
+    }
+    statusLine.textContent = "正在查询。如学校需要认证，请在新开的 Chrome 窗口完成登录。";
     data.set("session_key", key);
     const response = await fetch(library ? "/api/library" : "/api/analyze", {
       method: "POST",
@@ -67,12 +72,21 @@ form.onsubmit = async (event) => {
     });
     if (!response.ok) throw new Error("查询服务暂时无法响应，请重试。");
     const result = await response.json();
-    if (!result.success) throw new Error(result.error || "查询失败，请重试。");
-    reportSession.save(result.report, service, result.report_scope);
-    location.assign(library ? "/library" : "/report");
+    finishQuery(result, false);
   } catch (error) {
     statusLine.textContent = error.message;
   } finally {
     button.disabled = false;
   }
 };
+
+function finishQuery(result, sameTab = true) {
+  if (!result.success) {
+    statusLine.textContent = result.error || "查询失败，请重试。";
+    return;
+  }
+  reportSession.save(result.report, service, result.report_scope);
+  const target = library ? "/library" : "/report";
+  if (sameTab) location.replace(target);
+  else location.assign(target);
+}

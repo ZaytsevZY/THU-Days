@@ -43,8 +43,7 @@ def reservation_rows(headers, rows, start_date, end_date, seen):
     return result
 
 
-async def library_report(context, start_date, end_date, on_login):
-    page = await context.new_page()
+async def library_report(page, start_date, end_date, on_login):
     await page.goto(BOOKINGS, wait_until="domcontentloaded")
     if urlsplit(page.url).path.rstrip("/") != "/user/index/book":
         if page.url.startswith(ORIGIN + "/"):

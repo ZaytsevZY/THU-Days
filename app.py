@@ -94,22 +94,20 @@ async def analyze_consumption(
     ):
         return {"success": False, "error": "请从本机首页发起登录查询"}
 
+    return await query_report(library, start_date, end_date, session_key, reauthenticate)
+
+
+async def query_report(library, start_date, end_date, session_key, reauthenticate=False, *, desktop=None):
     try:
         if date.fromisoformat(start_date) > date.fromisoformat(end_date):
             return {"success": False, "error": "请检查查询日期"}
+        if desktop is not None:
+            return await collect_report(desktop.page, desktop, library, start_date, end_date, True)
+
         host = "seat.lib.tsinghua.edu.cn" if library else "card.tsinghua.edu.cn"
         async with query_browser(session_key, host, reauthenticate) as (context, session):
-            async def on_login(page):
-                if await prepare_campus_login(page, reuse_login=bool(session_key)):
-                    session.signed_in_again()
-
-            if library:
-                report = await library_report(context, start_date, end_date, on_login)
-                result = {"success": True, "report": report}
-            else:
-                records = await fetch_using_browser(context, start_date, end_date, on_login)
-                result = analyze_records(records, start_date, end_date)
-            return {**result, "report_scope": session.report_scope}
+            page = await context.new_page()
+            return await collect_report(page, session, library, start_date, end_date, bool(session_key))
     except CardAccountUnavailable:
         return {"success": False, "error": "校园卡未显示当前账户信息，请重新打开查询。"}
     except PlaywrightTimeout:
@@ -118,6 +116,20 @@ async def analyze_consumption(
         return {"success": False, "error": "Chrome 无法启动、窗口已关闭，或学校网站连接失败"}
     except (ValueError, KeyError, TypeError):
         return {"success": False, "error": "未能读取完整记录，请检查查询日期后重试"}
+
+
+async def collect_report(page, session, library, start_date, end_date, reuse_login):
+    async def on_login(page):
+        if await prepare_campus_login(page, reuse_login=reuse_login):
+            session.signed_in_again()
+
+    if library:
+        report = await library_report(page, start_date, end_date, on_login)
+        result = {"success": True, "report": report}
+    else:
+        records = await fetch_using_browser(page, start_date, end_date, on_login)
+        result = analyze_records(records, start_date, end_date)
+    return {**result, "report_scope": session.report_scope}
 
 
 @app.get("/api/analyze")
@@ -217,8 +229,8 @@ def own_trade_account(request):
     return str(account).strip() if account else None
 
 
-async def fetch_using_browser(context, start_date, end_date, on_login):
-    page = await context.new_page()
+async def fetch_using_browser(page, start_date, end_date, on_login):
+    context = page.context
     account = asyncio.get_running_loop().create_future()
 
     def observe(request):
