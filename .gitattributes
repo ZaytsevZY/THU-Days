@@ -4,3 +4,6 @@
 /demo.png export-ignore
 /README.assets/[123].png export-ignore
 /README.assets/thu-eats-*.png export-ignore
+
+/start.cmd text eol=crlf
+/start.sh text eol=lf

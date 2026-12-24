@@ -1,0 +1,48 @@
+name: Check source launchers
+on:
+  push:
+    paths: [start.sh, start.cmd, requirements.txt, .github/workflows/launchers.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launch:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      UV_MANAGED_PYTHON: "true"
+      UV_PYTHON_INSTALL_DIR: ${{ github.workspace }}/.test-python
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check runtime and arguments instead of opening a browser
+        shell: bash
+        run: |
+          cat > run.py <<'PY'
+          import sys
+          import app, desktop
+          assert sys.version_info[:2] == (3, 12)
+          assert sys.argv[1:] == ["--open"]
+          print(sys.version, sys.executable)
+          PY
+      - name: Test initial download and offline reuse on Linux
+        if: runner.os == 'Linux'
+        run: |
+          export PATH=/usr/bin:/bin
+          sh start.sh
+          UV_OFFLINE=1 sh start.sh
+      - name: Test initial download and offline reuse on Windows
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          set "PATH=%SystemRoot%\System32;%SystemRoot%\System32\WindowsPowerShell\v1.0"
+          call start.cmd || exit /b 1
+          set "UV_OFFLINE=1"
+          call start.cmd || exit /b 1
