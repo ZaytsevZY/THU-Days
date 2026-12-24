@@ -1,6 +1,8 @@
 import argparse
 import asyncio
+import errno
 import logging
+import socket
 import webbrowser
 
 import uvicorn
@@ -15,6 +17,7 @@ class BrowserServer(uvicorn.Server):
         from desktop import DesktopTab
 
         url = f"http://{self.config.host}:{self.config.port}/"
+        print(f"THU-Days  {url}", flush=True)
         async with async_playwright() as playwright:
             try:
                 browser = await playwright.chromium.launch(channel="chrome", headless=False)
@@ -32,10 +35,21 @@ class BrowserServer(uvicorn.Server):
                     await tab.close()
 
 
+def local_listener():
+    try:
+        return socket.create_server((HOST, PORT))
+    except OSError as exc:
+        if exc.errno != errno.EADDRINUSE:
+            raise
+        return socket.create_server((HOST, 0))
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--open", action="store_true", help="在同一 Chrome 标签页中查询、登录和查看报告")
     if parser.parse_args().open:
-        BrowserServer(uvicorn.Config("app:app", host=HOST, port=PORT)).run()
+        with local_listener() as listener:
+            config = uvicorn.Config("app:app", host=HOST, port=listener.getsockname()[1])
+            BrowserServer(config).run(sockets=[listener])
     else:
         uvicorn.run("app:app", host=HOST, port=PORT, reload=True)

@@ -4,50 +4,36 @@ THU-Days 在本机运行，把清华校园卡的餐饮消费整理成食堂账�
 
 ## 安装与启动
 
-先安装 Git、Python 3.12 和 Google Chrome。在想要存放项目的目录打开终端，复制对应系统的整段命令运行。
-
-启动后，程序会用独立的 Chrome 窗口打开首页。请在这个窗口里查询，登录和查看报告都在同一个标签页完成。使用时请保持终端开启，按 `Ctrl+C` 停止服务。
-
-如果你在其他浏览器或标签页手动打开[本机首页](http://127.0.0.1:8000/)，查询时会另开一个 Chrome 窗口。
-
-下次启动时，在 `THU-Days` 目录下运行对应代码块中含有 `run.py --open` 的那一行即可。
+准备好 **Git** 和 **Google Chrome**，在终端里复制对应系统的整段命令运行。无需手动安装 Python。首次启动时，脚本会用 uv 自动准备 Python 3.12 和项目依赖，缺少的部分会联网下载。
 
 ### macOS
 
 ```sh
-git clone https://github.com/ZaytsevZY/THU-Days.git &&
+git clone --depth 1 https://github.com/ZaytsevZY/THU-Days.git &&
 cd THU-Days &&
-python3.12 -m venv .venv &&
-.venv/bin/python -m pip install -r requirements.txt &&
-.venv/bin/python run.py --open
+sh start.sh
 ```
 
 ### Windows（PowerShell）
 
 ```powershell
-& {
-    git clone https://github.com/ZaytsevZY/THU-Days.git
-    if (!$?) { return }
-    Set-Location THU-Days -ErrorAction Stop
-    py -3.12 -m venv .venv
-    if (!$?) { return }
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    if (!$?) { return }
-    .\.venv\Scripts\python.exe run.py --open
-}
+git clone --depth 1 https://github.com/ZaytsevZY/THU-Days.git
+if ($?) { .\THU-Days\start.cmd }
 ```
 
 ### Linux
 
 ```sh
-git clone https://github.com/ZaytsevZY/THU-Days.git &&
+git clone --depth 1 https://github.com/ZaytsevZY/THU-Days.git &&
 cd THU-Days &&
-python3.12 -m venv .venv &&
-.venv/bin/python -m pip install -r requirements.txt &&
-.venv/bin/python run.py --open
+sh start.sh
 ```
 
+**再次启动**时，在 `THU-Days` 目录下运行 `sh start.sh`（macOS 和 Linux），或双击 `start.cmd`（Windows）。如果之前已用 Git 下载项目，目录里还没有启动脚本，请先在该目录运行 `git pull --ff-only`。
+
 ## 使用方法
+
+请在程序自动打开的 Chrome 标签页里查询。使用时保持终端开启，按 `Ctrl+C` 停止服务。如果没有自动打开，请访问终端里显示的本机地址。手动打开首页时，登录会另开一个 Chrome 窗口。
 
 1. 在首页选择 **食堂** 或 **图书馆**。默认打开食堂。
 2. 选择日期，点击 **前往查询**。如需登录，请在清华统一身份认证页面完成认证。
