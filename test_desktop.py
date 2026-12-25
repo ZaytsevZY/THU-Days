@@ -1,5 +1,6 @@
 """Exercise the real Chrome tab against local fixtures. No campus account is used."""
 import asyncio
+import json
 import unittest
 from unittest.mock import patch
 
@@ -85,6 +86,36 @@ class DesktopTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(await self.page.evaluate("reportSession.read()"))
         self.assertFalse(await self.page.context.cookies(CARD))
         self.assertFalse(self.popups)
+
+    async def test_card_json_request_from_same_tab(self):
+        calls = []
+
+        async def trade(route):
+            request = route.request
+            calls.append((request.method, request.frame.url, request.post_data_json))
+            await route.fulfill(json={"data": "fixture"})
+
+        await self.page.route(CARD + "/business/querySelfTradeList", trade)
+        sample = {"txdate": "2026-01-02 12:00:00", "mername": "食堂_窗口", "txamt": 1200}
+        content = {"resultData": {"rows": [sample], "total": 1}}
+        with patch("app.decrypt_aes_ecb", return_value=json.dumps(content)):
+            await self.login("card")
+            await self.page.wait_for_url(self.home + "report")
+        self.assertEqual(calls, [("POST", CARD + "/userselftrade", {
+            "currPage": 1, "pageNumber": 0, "pageSize": 5000, "total": 0, "totalPage": 1,
+            "starttime": "2026-01-01", "endtime": "2026-12-31", "idserial": "test", "tradetype": "-1",
+        })])
+        self.assertEqual(await self.page.evaluate("reportSession.read().total"), 1200)
+        self.assertFalse(self.popups)
+
+    async def test_card_error_code(self):
+        async def reject(route):
+            await route.fulfill(json={"success": False, "message": "CORE70235", "resultData": None})
+
+        await self.page.route(CARD + "/business/querySelfTradeList", reject)
+        await self.login("card")
+        await self.page.wait_for_selector("#status:text('CORE70235')")
+        self.assertNotIn("日期", await self.page.inner_text("#status"))
 
     async def test_back_cancels_login_and_allows_retry(self):
         await self.page.click('[type="submit"]')

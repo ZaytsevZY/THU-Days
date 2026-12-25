@@ -1,4 +1,5 @@
 from campus_session import query_browser
+from card_transport import read_card_page
 from library_seats import library_report, sample_report
 from fastapi import FastAPI, Request, Form, Query
 from fastapi.concurrency import run_in_threadpool
@@ -11,6 +12,7 @@ from playwright.async_api import Error as PlaywrightError, TimeoutError as Playw
 import asyncio
 import base64
 import json
+import re
 import requests
 from typing import Dict, List
 from datetime import date, datetime
@@ -108,6 +110,8 @@ async def query_report(library, start_date, end_date, session_key, reauthenticat
         async with query_browser(session_key, host, reauthenticate) as (context, session):
             page = await context.new_page()
             return await collect_report(page, session, library, start_date, end_date, bool(session_key))
+    except CardQueryRejected as exc:
+        return {"success": False, "error": str(exc)}
     except CardAccountUnavailable:
         return {"success": False, "error": "校园卡未显示当前账户信息，请重新打开查询。"}
     except PlaywrightTimeout:
@@ -142,6 +146,10 @@ async def analyze_consumption_get(
     return await analyze_with_service_code(idserial, servicehall, start_date, end_date)
 
 
+class CardQueryRejected(ValueError):
+    pass
+
+
 async def fetch_all_records(fetch_page, idserial, start_date, end_date):
     all_records = []
     page_number = 0
@@ -158,10 +166,25 @@ async def fetch_all_records(fetch_page, idserial, start_date, end_date):
         })
         url = f"{CAMPUS_CARD_ORIGIN}/business/querySelfTradeList?{query}"
         payload = await fetch_page(url)
-        records = json.loads(decrypt_aes_ecb(payload["data"]))["resultData"]["rows"]
+        if isinstance(payload, dict) and payload.get("success") is False:
+            message = payload.get("message")
+            # Never echo a free-form portal response, which could contain account details.
+            detail = f"（{message}）" if isinstance(message, str) and re.fullmatch(r"CORE[0-9]{5}", message) else ""
+            raise CardQueryRejected(f"校园卡系统返回查询失败{detail}，未返回账单。")
+        if not isinstance(payload, dict) or not isinstance(payload.get("data"), str) or not payload["data"]:
+            raise CardQueryRejected("校园卡系统没有返回可读取的流水数据。")
+        result = json.loads(decrypt_aes_ecb(payload["data"]))["resultData"]
+        records = result["rows"]
         if not isinstance(records, list):
             raise ValueError("Invalid campus card records")
         all_records.extend(records)
+        total = result.get("total")
+        if type(total) is int or (isinstance(total, str) and total.isdecimal()):
+            expected = int(total)
+            if len(all_records) == expected:
+                return all_records
+            if len(records) < page_size or len(all_records) > expected:
+                raise CardQueryRejected("校园卡返回的流水条数与总数不一致，请重试。")
         if len(records) < page_size:
             return all_records
         page_number += 1
@@ -230,7 +253,6 @@ def own_trade_account(request):
 
 
 async def fetch_using_browser(page, start_date, end_date, on_login):
-    context = page.context
     account = asyncio.get_running_loop().create_future()
 
     def observe(request):
@@ -280,14 +302,16 @@ async def fetch_using_browser(page, start_date, end_date, on_login):
         account.cancel()
 
     async def fetch_page(url):
-        # Playwright shares the browser context's cookies with its request client.
-        response = await context.request.post(url, max_redirects=0)
-        try:
-            if not response.ok:
-                raise ValueError("Campus card query failed")
-            return await response.json()
-        finally:
-            await response.dispose()
+        # A separate API client can get CORE70235 even when the browser is signed in.
+        response = await read_card_page(page, url)
+        kind = response["kind"]
+        if kind == "navigation":
+            raise CardQueryRejected("已离开校园卡页面，请重新登录查询。")
+        if kind == "timeout":
+            raise CardQueryRejected("校园卡查询超时，请稍后重试。")
+        if kind != "json":
+            raise CardQueryRejected("校园卡页面未返回有效数据，请检查登录状态和网络。")
+        return response["payload"]
 
     return await fetch_all_records(fetch_page, idserial, start_date, end_date)
 
